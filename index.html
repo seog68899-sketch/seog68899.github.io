@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FridgeBuddy - 자취생을 위한 똑똑한 냉장고 매니저</title>
+  <!-- Google Fonts & Icon -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Decor -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div id="app">
+    <!-- 1. 인증 화면 (Auth Section) -->
+    <section id="auth-section" class="active">
+      <div class="auth-container card">
+        <div class="auth-logo">
+          <i class="fa-solid fa-refrigerator text-primary"></i>
+          <h1>FridgeBuddy</h1>
+          <p>자취생을 위한 소비기한 관리 & 레시피 추천</p>
+        </div>
+
+        <!-- 로그인 폼 -->
+        <div id="login-form-wrapper" class="form-wrapper active">
+          <form id="login-form" novalidate>
+            <div class="input-group">
+              <label for="login-email">이메일 주소</label>
+              <div class="input-wrapper">
+                <i class="fa-regular fa-envelope input-icon"></i>
+                <input type="email" id="login-email" placeholder="example@domain.com" required>
+              </div>
+              <span class="error-msg" id="login-email-error"></span>
+            </div>
+
+            <div class="input-group">
+              <label for="login-password">비밀번호</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-lock input-icon"></i>
+                <input type="password" id="login-password" placeholder="비밀번호를 입력하세요" required>
+              </div>
+              <span class="error-msg" id="login-password-error"></span>
+            </div>
+
+            <span class="error-msg main-error" id="login-main-error"></span>
+
+            <button type="submit" class="btn btn-primary btn-block" id="btn-login">
+              로그인 <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </form>
+          <div class="auth-switch">
+            아직 계정이 없으신가요? <button type="button" class="btn-link" id="go-to-signup">회원가입하기</button>
+          </div>
+        </div>
+
+        <!-- 회원가입 폼 -->
+        <div id="signup-form-wrapper" class="form-wrapper">
+          <form id="signup-form" novalidate>
+            <div class="input-group">
+              <label for="signup-email">이메일 주소</label>
+              <div class="input-wrapper with-action">
+                <i class="fa-regular fa-envelope input-icon"></i>
+                <input type="email" id="signup-email" placeholder="example@domain.com" required>
+                <button type="button" class="btn btn-secondary" id="btn-check-duplicate">중복 확인</button>
+              </div>
+              <span class="status-msg" id="signup-email-status"></span>
+              <span class="error-msg" id="signup-email-error"></span>
+            </div>
+
+            <div class="input-group">
+              <label for="signup-password">비밀번호</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-lock input-icon"></i>
+                <input type="password" id="signup-password" placeholder="6자리 이상 입력하세요" required>
+              </div>
+              <span class="error-msg" id="signup-password-error"></span>
+            </div>
+
+            <div class="input-group">
+              <label for="signup-password-confirm">비밀번호 확인</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-shield-halved input-icon"></i>
+                <input type="password" id="signup-password-confirm" placeholder="비밀번호를 다시 입력하세요" required>
+              </div>
+              <span class="status-msg" id="signup-password-confirm-status"></span>
+              <span class="error-msg" id="signup-password-confirm-error"></span>
+            </div>
+
+            <span class="error-msg main-error" id="signup-main-error"></span>
+
+            <button type="submit" class="btn btn-primary btn-block" id="btn-signup" disabled>
+              회원가입 완료 <i class="fa-solid fa-user-plus"></i>
+            </button>
+          </form>
+          <div class="auth-switch">
+            이미 계정이 있으신가요? <button type="button" class="btn-link" id="go-to-login">로그인하기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 메인 앱 화면 (Dashboard & Main Content) -->
+    <section id="main-section">
+      <!-- 헤더 -->
+      <header class="app-header">
+        <div class="header-content">
+          <div class="brand">
+            <i class="fa-solid fa-refrigerator text-primary"></i>
+            <span>FridgeBuddy</span>
+          </div>
+          <div class="user-profile">
+            <span id="user-display-name">사용자님</span>
+            <button class="btn-icon" id="btn-logout" title="로그아웃">
+              <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="app-container">
+        <!-- 폼 & 통계 그리드 레이아웃 -->
+        <div class="dashboard-grid">
+          <!-- 식재료 등록 카드 -->
+          <section class="card form-card">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-plus-circle text-primary"></i> 식재료 등록</h2>
+              <p>냉장고에 넣을 새로운 재료를 입력하세요.</p>
+            </div>
+            
+            <form id="ingredient-form" novalidate>
+              <div class="input-group">
+                <label for="ing-name">식재료 이름</label>
+                <input type="text" id="ing-name" placeholder="예: 계란, 양파, 우유" required autocomplete="off">
+              </div>
+
+              <div class="form-row">
+                <div class="input-group half">
+                  <label for="ing-location">보관 위치</label>
+                  <select id="ing-location" required>
+                    <option value="fridge">냉장실</option>
+                    <option value="freezer">냉동실</option>
+                    <option value="room">실온 보관</option>
+                  </select>
+                </div>
+
+                <div class="input-group half">
+                  <label>수량</label>
+                  <div class="quantity-counter">
+                    <button type="button" class="counter-btn" id="btn-qty-minus"><i class="fa-solid fa-minus"></i></button>
+                    <span id="ing-qty-display">1</span>
+                    <button type="button" class="counter-btn" id="btn-qty-plus"><i class="fa-solid fa-plus"></i></button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="ing-expiry">소비기한</label>
+                <div class="date-picker-wrapper">
+                  <i class="fa-regular fa-calendar-days input-icon"></i>
+                  <input type="date" id="ing-expiry" required>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block" id="btn-add-ingredient">
+                냉장고에 넣기 <i class="fa-solid fa-download"></i>
+              </button>
+            </form>
+          </section>
+
+          <!-- 냉장고 현황 요약 카드 -->
+          <section class="card summary-card">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-chart-simple text-primary"></i> 냉장고 현황 요약</h2>
+              <p>소비기한 상태에 따른 신호등 현황입니다.</p>
+            </div>
+            <div class="status-summary-grid">
+              <div class="status-box safe">
+                <span class="icon-circle"><i class="fa-solid fa-circle-check"></i></span>
+                <div class="info">
+                  <span class="count" id="summary-safe-count">0</span>
+                  <span class="label">안전 (4일 이상)</span>
+                </div>
+              </div>
+              <div class="status-box warning">
+                <span class="icon-circle"><i class="fa-solid fa-circle-exclamation"></i></span>
+                <div class="info">
+                  <span class="count" id="summary-warning-count">0</span>
+                  <span class="label">임박 (1~3일)</span>
+                </div>
+              </div>
+              <div class="status-box danger">
+                <span class="icon-circle"><i class="fa-solid fa-circle-xmark"></i></span>
+                <div class="info">
+                  <span class="count" id="summary-danger-count">0</span>
+                  <span class="label">폐기 권장 (오늘 이하)</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 냉장고 리스트 & 레시피 추천 2단 레이아웃 -->
+        <div class="main-workspace-grid">
+          <!-- 식재료 보관함 리스트 -->
+          <section class="card workspace-card list-section">
+            <div class="workspace-header">
+              <div class="title-area">
+                <h2><i class="fa-solid fa-box-open text-primary"></i> 냉장고 보관함</h2>
+                <p>소비기한이 적게 남은 순서대로 자동 정렬됩니다.</p>
+              </div>
+              <!-- 필터 탭 -->
+              <div class="filter-tabs">
+                <button class="tab-btn active" data-tab="all">전체</button>
+                <button class="tab-btn" data-tab="fridge">냉장</button>
+                <button class="tab-btn" data-tab="freezer">냉동</button>
+                <button class="tab-btn" data-tab="room">실온</button>
+              </div>
+            </div>
+
+            <!-- 식재료 리스트 컨테이너 -->
+            <div class="ingredients-list-wrapper">
+              <div class="empty-state" id="list-empty-state">
+                <i class="fa-solid fa-basket-shopping"></i>
+                <p>냉장고가 비어있습니다.<br>위에서 새로운 식재료를 등록해보세요!</p>
+              </div>
+              <ul class="ingredients-list" id="ingredients-list">
+                <!-- Javascript를 통해 동적으로 식재료 항목 카드 렌더링 -->
+              </ul>
+            </div>
+          </section>
+
+          <!-- 맞춤형 레시피 추천 섹션 -->
+          <section class="card workspace-card recipe-section">
+            <div class="workspace-header">
+              <div class="title-area">
+                <h2><i class="fa-solid fa-utensils text-primary"></i> 추천 레시피</h2>
+                <p>냉장고 속 재료로 만들 수 있는 자취생 맞춤 요리입니다.</p>
+              </div>
+            </div>
+
+            <div class="recipe-filter-info">
+              <span>보유 재료 기반 추천</span>
+              <button class="btn btn-secondary btn-sm" id="btn-refresh-recipes">
+                <i class="fa-solid fa-rotate"></i> 새로고침
+              </button>
+            </div>
+
+            <div class="recipes-list-wrapper">
+              <div class="empty-state" id="recipe-empty-state">
+                <i class="fa-solid fa-kitchen-set"></i>
+                <p>현재 보유하신 재료로 만들 수 있는 레시피가 없습니다.<br>식재료를 추가하거나 다른 재료를 구비해보세요!</p>
+              </div>
+              <div class="recipes-grid" id="recipes-grid">
+                <!-- Javascript를 통해 동적으로 레시피 카드 렌더링 -->
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- 푸터 -->
+      <footer class="app-footer">
+        <p>© 2026 FridgeBuddy. All rights reserved.</p>
+      </footer>
+    </section>
+  </div>
+
+  <!-- 식재료 수량 수정 모달 (Modal Popup) -->
+  <div class="modal-overlay" id="edit-modal">
+    <div class="modal card">
+      <div class="modal-header">
+        <h3>식재료 수량 수정</h3>
+        <button class="btn-close" id="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="edit-ing-name" class="edit-target-name">양파</p>
+        <div class="quantity-counter large">
+          <button type="button" class="counter-btn" id="btn-modal-minus"><i class="fa-solid fa-minus"></i></button>
+          <span id="modal-qty-display">1</span>
+          <button type="button" class="counter-btn" id="btn-modal-plus"><i class="fa-solid fa-plus"></i></button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-cancel-edit">취소</button>
+        <button class="btn btn-primary" id="btn-save-edit">수정 완료</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
